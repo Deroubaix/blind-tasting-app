@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { IconArrowRight, IconChecks, IconCopy } from '@tabler/icons-react';
+import { IconArrowRight, IconChecks, IconCopy, IconShare } from '@tabler/icons-react';
 import { useModalProvider } from '../modal/ModalProvider';
 import { useToastProvider } from '../toast/ToastProvider';
 import { JsonApiError } from '../../utils/ErrorUtils';
@@ -57,12 +57,14 @@ function tasterLine(member: FlightMemberView, flight: FlightView, now: number, t
 		: t.bits.status.notstarted;
 }
 
-function JoinCard({ code }: { code: string }) {
+function JoinCard({ code, name }: { code: string; name: string }) {
 	// Only ever rendered in the browser, after the flight has loaded.
 	const t = useText(flightsText).host;
 	const link = `${window.location.origin}/f/${code}`;
 	const [qr, setQr] = useState('');
 	const { showToast } = useToastProvider();
+	// Phones (and some desktop browsers) have a share sheet; elsewhere, copying is the way.
+	const canShare = typeof navigator.share === 'function';
 
 	useEffect(() => {
 		QRCode.toString(link, { type: 'svg', margin: 0, color: { dark: '#1e211f', light: '#ffffff' } })
@@ -76,6 +78,17 @@ function JoinCard({ code }: { code: string }) {
 			showToast({ title: t.linkCopied, children: t.sendIt, color: 'success', autoCloseMs: 3000 });
 		} catch {
 			showToast({ title: t.copyFailed, children: link, color: 'error' });
+		}
+	};
+
+	const share = async () => {
+		try {
+			await navigator.share({ title: name, text: t.shareText(name, code), url: link });
+		} catch (error) {
+			// Closing the sheet is a choice, not a failure.
+			if ((error as Error).name !== 'AbortError') {
+				await copy();
+			}
 		}
 	};
 
@@ -99,10 +112,17 @@ function JoinCard({ code }: { code: string }) {
 				)}
 				<div className="flight-join__link">
 					<span>{link.replace(/^https?:\/\//, '')}</span>
-					<button type="button" className="btn-quiet btn-quiet--sm" onClick={copy}>
-						<IconCopy size={14} aria-hidden="true" />
-						{t.copyLink}
-					</button>
+					{canShare ? (
+						<button type="button" className="btn-quiet btn-quiet--sm" onClick={share}>
+							<IconShare size={14} aria-hidden="true" />
+							{t.shareLink}
+						</button>
+					) : (
+						<button type="button" className="btn-quiet btn-quiet--sm" onClick={copy}>
+							<IconCopy size={14} aria-hidden="true" />
+							{t.copyLink}
+						</button>
+					)}
 				</div>
 			</div>
 		</section>
@@ -329,7 +349,7 @@ export default function HostDashboard({ flight, reload }: { flight: FlightView; 
 
 			<div className="flight-dashboard">
 				<div className="flight-dashboard__side">
-					{!flight.ended && <JoinCard code={flight.code} />}
+					{!flight.ended && <JoinCard code={flight.code} name={flight.name} />}
 					<TastersCard flight={flight} />
 				</div>
 
