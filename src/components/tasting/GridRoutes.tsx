@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { gridOf } from '../../data/grids';
-import { useTastingContext } from './TastingContext';
+import { WhenSheetRestored, useTastingContext } from './TastingContext';
 import SightTastingClient from '../sight/SightTastingClient';
 import NoseTastingClient from '../nose/NoseTastingClient';
 import PalateTastingClient from '../palate/PalateTastingClient';
@@ -21,20 +21,20 @@ type Props = { wineType: 'red' | 'white' };
 
 const useWset = () => gridOf(useTastingContext().tastingData.grid) === 'wset';
 
-export function SightRoute({ wineType }: Props) {
+function Sight({ wineType }: Props) {
 	return useWset() ? <WsetAppearanceClient wineType={wineType} /> : <SightTastingClient wineType={wineType} />;
 }
 
-export function NoseRoute({ wineType }: Props) {
+function Nose({ wineType }: Props) {
 	return useWset() ? <WsetNoseClient wineType={wineType} /> : <NoseTastingClient wineType={wineType} />;
 }
 
-export function PalateRoute({ wineType }: Props) {
+function Palate({ wineType }: Props) {
 	return useWset() ? <WsetPalateClient wineType={wineType} /> : <PalateTastingClient wineType={wineType} />;
 }
 
 /** The SAT has no initial conclusion: a WSET tasting that lands here goes on to Conclusions. */
-export function InitialConclusionRoute({ wineType }: Props) {
+function InitialConclusion({ wineType }: Props) {
 	const wset = useWset();
 	const router = useRouter();
 	useEffect(() => {
@@ -45,10 +45,26 @@ export function InitialConclusionRoute({ wineType }: Props) {
 	return wset ? null : <InitialConclusionTastingClient wineType={wineType} />;
 }
 
-export function FinalConclusionRoute({ wineType }: Props) {
+function FinalConclusion({ wineType }: Props) {
 	return useWset() ? (
 		<WsetConclusionsClient wineType={wineType} />
 	) : (
 		<FinalConclusionTastingClient wineType={wineType} />
 	);
 }
+
+// Each waits for the stored sheet, so a reload opens on the right grid with its answers in place.
+const gated = (Route: (props: Props) => React.ReactNode) =>
+	function GatedRoute(props: Props) {
+		return (
+			<WhenSheetRestored>
+				<Route {...props} />
+			</WhenSheetRestored>
+		);
+	};
+
+export const SightRoute = gated(Sight);
+export const NoseRoute = gated(Nose);
+export const PalateRoute = gated(Palate);
+export const InitialConclusionRoute = gated(InitialConclusion);
+export const FinalConclusionRoute = gated(FinalConclusion);

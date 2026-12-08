@@ -9,7 +9,7 @@ export const tastingText = dict(
 		skipToSheet: 'Skip to assessment',
 		lost: {
 			title: 'That tasting is no longer open',
-			body: 'Reloading the page clears a tasting that was not saved. Start a new one here.',
+			body: 'There is no unsaved tasting in this browser. Start a new one here.',
 		},
 		start: {
 			title: 'Set up a tasting',
@@ -220,7 +220,7 @@ export const tastingText = dict(
 		skipToSheet: 'Saltar para a avaliação',
 		lost: {
 			title: 'Essa prova já não está aberta',
-			body: 'Recarregar a página apaga uma prova que não foi guardada. Comece uma nova aqui.',
+			body: 'Não há nenhuma prova por guardar neste navegador. Comece uma nova aqui.',
 		},
 		start: {
 			title: 'Preparar uma prova',

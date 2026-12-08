@@ -42,22 +42,27 @@ export default function TastingPhaseLayout({
 	children,
 }: TastingPhaseLayoutProps) {
 	const pathname = usePathname();
-	const { tastingData, updateTastingData } = useTastingContext();
+	const { tastingData, updateTastingData, restored } = useTastingContext();
 	const furthestPhase = tastingData.furthestPhase ?? 0;
 	const router = useRouter();
 	const { showToast } = useToastProvider();
 	const text = useText(tastingText);
 
-	// The sheet lives only in memory, so after a reload or a deep link there is nothing to fill in or
-	// save. Checked once on arrival: Start over empties it on purpose and navigates itself.
-	const arrivedEmpty = useRef(!tastingData.wineType);
+	// With no sheet in memory or in this browser's storage (a deep link, or storage blocked), there is
+	// nothing to fill in or save. Checked once on arrival: Start over empties it on purpose and
+	// navigates itself.
+	const checked = useRef(false);
 	useEffect(() => {
-		if (arrivedEmpty.current) {
+		if (!restored || checked.current) {
+			return;
+		}
+		checked.current = true;
+		if (!tastingData.wineType) {
 			showToast({ title: text.lost.title, children: text.lost.body, color: 'error' });
 			router.replace('/tastings/start');
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [restored]);
 
 	// Advancing to a phase is what completes the ones behind it (see advanceFurthestPhase).
 	//

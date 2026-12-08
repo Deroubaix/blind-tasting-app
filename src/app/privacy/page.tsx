@@ -101,7 +101,8 @@ function PrivacyEn() {
 					One cookie keeps you signed in. It is strictly necessary, lasts 30 days from when you last used the
 					app and is removed when you log out. Two more remember the language and the light or dark theme you
 					chose, and are set only when you choose one. So no consent banner is needed. The app also remembers
-					a few settings, such as your last timer choice, in your own browser; they never leave your device.
+					a few settings, such as your last timer choice, and a tasting you have not saved yet, in your own
+					browser; they stay on your device until you save.
 				</p>
 			</section>
 
@@ -244,7 +245,8 @@ function PrivacyPt() {
 					que usou a aplicação e é removido quando termina a sessão. Outros dois lembram o idioma e o tema
 					claro ou escuro que escolheu, e só são criados quando faz essa escolha. Por isso não é necessário um
 					aviso de consentimento. A aplicação também guarda algumas definições, como a última escolha de
-					cronómetro, no seu próprio navegador; nunca saem do seu dispositivo.
+					cronómetro, e uma prova que ainda não guardou, no seu próprio navegador; ficam no seu dispositivo
+					até guardar.
 				</p>
 			</section>
 

@@ -399,6 +399,20 @@
 }
 
 // ── Logged in ────────────────────────────────────────────────────────────────
+// iPhone only: where "Add to Home Screen" is, until dismissed.
+.install-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid $rule;
+	font-size: $text-14;
+	color: $color-text-secondary;
+}
+
 .home-dash {
 	display: flex;
 	flex-direction: column;

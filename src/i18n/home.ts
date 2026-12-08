@@ -103,6 +103,8 @@ export const homeText = dict(
 		},
 		dashboard: {
 			hello: (name: string) => (name ? `Hello, ${name}.` : 'Hello.'),
+			installHint: 'Open it like an app: tap Share, then “Add to Home Screen”.',
+			installDismiss: 'Got it',
 			/** The line under the greeting: at most two of these, most pressing first. */
 			sub: {
 				newAccount: 'Your tastings, flights and progress will collect here.',
@@ -244,6 +246,8 @@ export const homeText = dict(
 		},
 		dashboard: {
 			hello: (name) => (name ? `Olá, ${name}.` : 'Olá.'),
+			installHint: 'Abra-a como uma aplicação: toque em Partilhar e depois em «Adicionar ao ecrã principal».',
+			installDismiss: 'Entendido',
 			sub: {
 				newAccount: 'As suas provas, flights e progresso vão aparecer aqui.',
 				hosting: (n) =>

@@ -13,6 +13,7 @@ import {
 } from '../../utils/progressStats';
 import { percent } from '../../utils/NumberUtils';
 import HomeRecent, { type RecentTasting } from './HomeRecent';
+import InstallHint from './InstallHint';
 import { type FlightListItem } from '../../types/Flight';
 import { type homeText } from '../../i18n/home';
 import { flightsText } from '../../i18n/flights';
@@ -85,6 +86,7 @@ export default function HomeDashboard({
 					<h1 className="home-dash__title">{d.hello(firstName)}</h1>
 					{sub && <p className="home-muted">{sub}</p>}
 				</div>
+				<InstallHint />
 				<div className="home-dash__cols">
 					<section className="home-dash__col">
 						<div className="home-dash__head">

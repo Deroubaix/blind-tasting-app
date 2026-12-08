@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
 	useRouter: () => ({ replace: nav.replace, push: vi.fn() }),
 }));
 vi.mock('../tasting/TastingContext', () => ({
-	useTastingContext: () => ({ tastingData: nav.data, updateTastingData: vi.fn() }),
+	useTastingContext: () => ({ tastingData: nav.data, updateTastingData: vi.fn(), restored: true }),
 }));
 vi.mock('../toast/ToastProvider', () => ({ useToastProvider: () => ({ showToast: nav.toast }) }));
 vi.mock('./TastingPageHeader', () => ({ default: () => null }));

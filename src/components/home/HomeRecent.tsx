@@ -30,7 +30,7 @@ const Dot = ({ wineType }: { wineType: string | null }) => (
 	/>
 );
 
-/** The tasting still open in this browser, if any; it lives only in memory until it is saved. */
+/** The tasting still open in this browser, if any, until it is saved. */
 function DraftRow() {
 	const { tastingData } = useTastingContext();
 	const d = useText(homeText).dashboard;
