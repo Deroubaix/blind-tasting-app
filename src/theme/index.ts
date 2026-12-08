@@ -7,8 +7,8 @@ export const themeOf = (value: unknown): Theme => (THEMES.includes(value as Them
 
 /** The browser chrome colour: the page ground. Auto gives one per system setting. */
 export function themeColorMetas(theme: Theme): { content: string; media?: string }[] {
-	const light = '#f5efe4';
-	const dark = '#1c1816';
+	const light = '#fbfaf6';
+	const dark = '#1d1f1e';
 	if (theme === 'auto') {
 		return [
 			{ content: light, media: '(prefers-color-scheme: light)' },

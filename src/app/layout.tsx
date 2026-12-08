@@ -47,6 +47,8 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: { default: BRAND.name, template: `%s — ${BRAND.name}` },
 		description: layoutText[lang].meta.description,
+		// Added to an iPhone's home screen, it opens full screen under this name.
+		appleWebApp: { capable: true, title: BRAND.shortName, statusBarStyle: 'default' },
 	};
 }
 

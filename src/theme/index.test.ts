@@ -17,8 +17,8 @@ describe('themeOf', () => {
 
 describe('themeColorMetas', () => {
 	it('gives one colour for an explicit choice and one per system setting for auto', () => {
-		expect(themeColorMetas('light')).toEqual([{ content: '#f5efe4' }]);
-		expect(themeColorMetas('dark')).toEqual([{ content: '#1c1816' }]);
+		expect(themeColorMetas('light')).toEqual([{ content: '#fbfaf6' }]);
+		expect(themeColorMetas('dark')).toEqual([{ content: '#1d1f1e' }]);
 		expect(themeColorMetas('auto').map((m) => m.media)).toEqual([
 			'(prefers-color-scheme: light)',
 			'(prefers-color-scheme: dark)',
