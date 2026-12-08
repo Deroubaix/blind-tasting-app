@@ -112,6 +112,11 @@ export const layoutText = dict(
 			home: 'Go to the home page',
 			archive: 'Your archive',
 		},
+		error: {
+			heading: 'Something went wrong',
+			body: 'This page couldn’t be shown. Try again, or go back to the home page.',
+			retry: 'Try again',
+		},
 	},
 	{
 		header: {
@@ -221,6 +226,11 @@ export const layoutText = dict(
 			body: 'Esta página não existe, ou mudou de sítio. Uma ligação para um flight só funciona enquanto o flight existir.',
 			home: 'Ir para a página inicial',
 			archive: 'O seu arquivo',
+		},
+		error: {
+			heading: 'Algo correu mal',
+			body: 'Não foi possível mostrar esta página. Tente novamente, ou volte à página inicial.',
+			retry: 'Tentar novamente',
 		},
 	},
 );

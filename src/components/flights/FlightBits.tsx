@@ -16,6 +16,9 @@ import { useText } from '../../i18n/LanguageProvider';
 
 export const flightService = new ClientFlightService();
 
+const POLL_MS = 4000;
+const SETTLED_POLL_MS = 30000;
+
 /** Sends a signed-out visitor to log in and back. True once a user is known. */
 export function useRequireLogin(returnTo: string): boolean {
 	const { user, isInitialLoading } = useAuthProvider();
@@ -36,14 +39,20 @@ export function useFlight(code: string, enabled: boolean) {
 	const pending = useRef(0);
 	// Every miss counts against the per-user code limit, so a gone flight is never asked for again.
 	const gone = useRef(false);
+	// Once every wine is revealed little changes, so the page asks far less often.
+	const settled = useRef(false);
+	const lastLoad = useRef(0);
 
 	const reload = useCallback(async () => {
 		if (gone.current) {
 			return;
 		}
 		pending.current += 1;
+		lastLoad.current = Date.now();
 		try {
-			setFlight(await flightService.get(code));
+			const loaded = await flightService.get(code);
+			settled.current = loaded.wines.every((wine) => wine.revealed);
+			setFlight(loaded);
 			setError(null);
 		} catch (err) {
 			const notFound = JsonApiError.create(err).statusCode === 404;
@@ -63,14 +72,23 @@ export function useFlight(code: string, enabled: boolean) {
 			return;
 		}
 		const first = setTimeout(reload, 0);
-		const id = setInterval(() => {
-			if (document.visibilityState === 'visible' && pending.current === 0) {
+		const refresh = (every: number) => {
+			if (
+				document.visibilityState === 'visible' &&
+				pending.current === 0 &&
+				Date.now() - lastLoad.current >= every
+			) {
 				void reload();
 			}
-		}, 4000);
+		};
+		const id = setInterval(() => refresh(settled.current ? SETTLED_POLL_MS : POLL_MS), POLL_MS);
+		// Back from another tab or app: catch up now rather than at the next tick.
+		const onVisible = () => refresh(1000);
+		document.addEventListener('visibilitychange', onVisible);
 		return () => {
 			clearTimeout(first);
 			clearInterval(id);
+			document.removeEventListener('visibilitychange', onVisible);
 		};
 	}, [enabled, reload]);
 

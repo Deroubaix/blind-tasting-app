@@ -1,21 +1,20 @@
 import React from 'react';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
-import HomeIntro from '../components/home/HomeIntro';
-import HomeDashboard, { RECENT_COUNT } from '../components/home/HomeDashboard';
-import ServerServices from '../services/server/ServerServices';
-import SessionService from '../services/server/SessionService';
-import TastingService from '../services/server/TastingService';
-import FlightService from '../services/server/FlightService';
-import UserService from '../services/server/UserService';
-import ProgressService from '../services/server/ProgressService';
-import { toProgressTasting } from '../utils/progressStats';
-import { tastingRow } from '../utils/tastingRow';
-import { isRevealed } from '../utils/revealScore';
-import { type TastingData } from '../types/TastingData';
-import { homeText } from '../i18n/home';
-import { archivesText } from '../i18n/archives';
-import { getLang } from '../i18n/server';
+import Header from '../../components/layout/Header';
+import Footer from '../../components/layout/Footer';
+import HomeIntro from '../../components/home/HomeIntro';
+import HomeDashboard, { RECENT_COUNT } from '../../components/home/HomeDashboard';
+import ServerServices from '../../services/server/ServerServices';
+import { currentUser } from '../../services/server/currentUser';
+import TastingService from '../../services/server/TastingService';
+import FlightService from '../../services/server/FlightService';
+import ProgressService from '../../services/server/ProgressService';
+import { toProgressTasting } from '../../utils/progressStats';
+import { tastingRow } from '../../utils/tastingRow';
+import { isRevealed } from '../../utils/revealScore';
+import { type TastingData } from '../../types/TastingData';
+import { homeText } from '../../i18n/home';
+import { archivesText } from '../../i18n/archives';
+import { getLang } from '../../i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +24,9 @@ const inPastWeek = (date: Date) => Date.now() - date.getTime() < WEEK_MS;
 export default async function Homepage() {
 	const lang = await getLang();
 	const t = homeText[lang];
-	const userId = await ServerServices.getClass(SessionService).currentUserId();
+	const user = await currentUser();
 
-	if (!userId) {
+	if (!user) {
 		return (
 			<>
 				<Header />
@@ -39,8 +38,8 @@ export default async function Homepage() {
 		);
 	}
 
-	const [user, tastings, flights, palate] = await Promise.all([
-		ServerServices.getClass(UserService).me(userId),
+	const userId = user.id;
+	const [tastings, flights, palate] = await Promise.all([
 		ServerServices.getClass(TastingService).list(userId),
 		ServerServices.getClass(FlightService).list(userId),
 		ServerServices.getClass(ProgressService).palateSamples(userId),
@@ -56,7 +55,7 @@ export default async function Homepage() {
 		id: tasting.id,
 		date: tasting.created_at,
 		wineType: tasting.wineType,
-		inFlight: !!tasting.flight,
+		inFlight: !!tasting.flight && !tasting.flight.hostGone,
 		...tastingRow(tasting, lang),
 	}));
 
@@ -72,7 +71,9 @@ export default async function Homepage() {
 					counts={{
 						week: tastings.filter((tasting) => inPastWeek(tasting.created_at)).length,
 						// Only the ones you can label: a flight wine waits on its host.
-						waiting: saved.filter((tasting) => !tasting.flight && !isRevealed(tasting.reveal)).length,
+						waiting: saved.filter(
+							(tasting) => !(tasting.flight && !tasting.flight.hostGone) && !isRevealed(tasting.reveal),
+						).length,
 					}}
 					flights={flights}
 					palate={palate}

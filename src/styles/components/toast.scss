@@ -10,6 +10,13 @@
 	flex-direction: column;
 	gap: $spacing-xxs;
 	pointer-events: none;
+
+	// Above the phone's fixed Next bar, which a toast would otherwise cover.
+	@include responsive($breakpoint-mobile) {
+		left: $spacing-md;
+		right: $spacing-md;
+		bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+	}
 }
 
 .toast {
@@ -21,6 +28,11 @@
 	max-width: 360px;
 	color: $color-ink;
 	font-size: $text-14;
+
+	@include responsive($breakpoint-mobile) {
+		min-width: 0;
+		max-width: none;
+	}
 
 	// The 60ms is what the component's closing hand-off is timed against.
 	&--closing {

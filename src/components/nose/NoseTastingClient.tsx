@@ -32,6 +32,23 @@ const fruitDotClass: Record<string, string> = {
 };
 
 // ── Component ──────────────────────────────────────────────────────────────────
+// Storage can be blocked (private mode, cookies off): the sections then just start open.
+function readOpen(key: string) {
+	try {
+		return localStorage.getItem(key) !== 'false';
+	} catch {
+		return true;
+	}
+}
+
+function writeOpen(key: string, open: boolean) {
+	try {
+		localStorage.setItem(key, String(open));
+	} catch {
+		// Not remembered; nothing else depends on it.
+	}
+}
+
 export default function NoseTastingClient({ wineType }: { wineType: 'red' | 'white' }) {
 	const router = useRouter();
 	const { tastingData, updateTastingData } = useTastingContext();
@@ -46,22 +63,20 @@ export default function NoseTastingClient({ wineType }: { wineType: 'red' | 'whi
 		if (typeof window === 'undefined') {
 			return true;
 		}
-		const v = localStorage.getItem('nose-complex-open');
-		return v === null ? true : v === 'true';
+		return readOpen('nose-complex-open');
 	});
 	const [woodOpen, setWoodOpen] = useState(() => {
 		if (typeof window === 'undefined') {
 			return true;
 		}
-		const v = localStorage.getItem('nose-wood-open');
-		return v === null ? true : v === 'true';
+		return readOpen('nose-wood-open');
 	});
 
 	useEffect(() => {
-		localStorage.setItem('nose-complex-open', String(complexOpen));
+		writeOpen('nose-complex-open', complexOpen);
 	}, [complexOpen]);
 	useEffect(() => {
-		localStorage.setItem('nose-wood-open', String(woodOpen));
+		writeOpen('nose-wood-open', woodOpen);
 	}, [woodOpen]);
 
 	const handleOptionToggle = (category: string, option: string) => {

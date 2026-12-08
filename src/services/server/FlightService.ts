@@ -364,7 +364,9 @@ function confusionNote(flight: LoadedFlight, number: number, lang: Lang): string
 	return `${words[n] ?? n} of ${(words[submitted] ?? String(submitted)).toLowerCase()} called ${grape}.`;
 }
 
-const ENTRY_FLIGHT = { select: { wineNumber: true, flight: { select: { code: true, name: true, wineCount: true } } } };
+const ENTRY_FLIGHT = {
+	select: { wineNumber: true, flight: { select: { code: true, name: true, wineCount: true, hostId: true } } },
+};
 
 /** The Total row's group cell, summed like each taster's: the wines' averages, out of their scores' sum. */
 function groupTotal(revealed: { average: number | null; outOf: number | null }[]) {
@@ -389,7 +391,15 @@ export function withFlight({ flightEntry, lateEntry, ...tasting }: TastingWithEn
 	const entry = flightEntry ?? lateEntry;
 	return {
 		...tasting,
-		flight: entry ? { ...entry.flight, wineNumber: entry.wineNumber } : null,
+		flight: entry
+			? {
+					code: entry.flight.code,
+					name: entry.flight.name,
+					wineCount: entry.flight.wineCount,
+					wineNumber: entry.wineNumber,
+					hostGone: entry.flight.hostId === null,
+				}
+			: null,
 	};
 }
 
@@ -406,11 +416,15 @@ export default class FlightService {
 	 * Only misses count against the limit, since guessing is what it stops. Past the limit, codes
 	 * still open the flights the user hosts or has joined: mistyping one shouldn't lock them out of theirs.
 	 */
-	private async load(code: string, userId: string): Promise<LoadedFlight> {
-		const flight = await this._prisma.flight.findUnique({
+	private async load(code: string, userId: string, answers = false): Promise<LoadedFlight> {
+		// Only a wine's results show palate and nose; the polled view skips them, so they load as undefined.
+		const tasting = {
+			select: { ...FLIGHT_INCLUDE.entries.include.tasting.select, palate: answers, nose: answers },
+		};
+		const flight = (await this._prisma.flight.findUnique({
 			where: { code: normalizeCode(code) },
-			include: FLIGHT_INCLUDE,
-		});
+			include: { ...FLIGHT_INCLUDE, entries: { include: { tasting } } },
+		})) as LoadedFlight | null;
 		if (flight && (flight.hostId === userId || flight.members.some((m) => m.userId === userId))) {
 			return flight;
 		}
@@ -506,12 +520,14 @@ export default class FlightService {
 		if (wine.revealedAt) {
 			throw apiError(409, 'alreadyRevealed', number);
 		}
-		if (flight.endedAt) {
+		const where = { flightId_userId_wineNumber: { flightId: flight.id, userId, wineNumber: number } };
+		// An ended flight opens no new wines, but one already on the clock can still be finished.
+		if (flight.endedAt && !(await this._prisma.flightEntry.findUnique({ where }))) {
 			throw apiError(409, 'flightEnded');
 		}
 
 		const entry = await this._prisma.flightEntry.upsert({
-			where: { flightId_userId_wineNumber: { flightId: flight.id, userId, wineNumber: number } },
+			where,
 			create: { flightId: flight.id, userId, wineNumber: number },
 			update: {},
 		});
@@ -524,7 +540,7 @@ export default class FlightService {
 
 	/** A revealed wine's results: everyone's call against the label, and their palate. */
 	public async results(code: string, n: string, userId: string, lang: Lang): Promise<WineResults> {
-		const flight = await this.load(code, userId);
+		const flight = await this.load(code, userId, true);
 		requireInFlight(flight, userId);
 		return wineResults(flight, wineNumber(n, flight.wineCount), userId, lang);
 	}

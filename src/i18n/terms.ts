@@ -264,7 +264,7 @@ const PT: Record<string, string> = {
 	'Tannin Texture': 'Textura dos taninos',
 	Texture: 'Textura',
 	Balance: 'Equilíbrio',
-	'Length of Finish': 'Persistência',
+	'Length of Finish': 'Final',
 	Complexity: 'Complexidade',
 	'Phenolic Bitterness': 'Amargor fenólico',
 	'Dominant Element(s)': 'Elemento(s) dominante(s)',
@@ -436,7 +436,6 @@ const MASCULINE = {
 const PT_IN: Record<string, Record<string, string>> = {
 	Alcohol: MASCULINE,
 	Body: { ...MASCULINE, Light: 'Leve' },
-	'Tannin Volume': MASCULINE,
 	'Length of Finish': MASCULINE,
 	Finish: MASCULINE,
 	Staining: MASCULINE,

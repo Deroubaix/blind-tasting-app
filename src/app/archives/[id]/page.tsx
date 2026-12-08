@@ -4,8 +4,7 @@ import Footer from '../../../components/layout/Footer';
 import TastingDetail from '../../../components/archives/TastingDetail';
 import { pageTitle } from '../../../i18n/server';
 import { archivesText } from '../../../i18n/archives';
-import ServerServices from '../../../services/server/ServerServices';
-import SessionService from '../../../services/server/SessionService';
+import { currentUser } from '../../../services/server/currentUser';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +23,7 @@ export default async function TastingDetailPage({
 	const { id } = await params;
 	// `?reveal=1`: arrived from the home dashboard's Reveal link, so open straight onto the form.
 	const openReveal = (await searchParams).reveal === '1';
-	if (!(await ServerServices.getClass(SessionService).currentUserId())) {
+	if (!(await currentUser())) {
 		const back = `/archives/${encodeURIComponent(id)}${openReveal ? '?reveal=1' : ''}`;
 		redirect(`/login?r=${encodeURIComponent(back)}`);
 	}

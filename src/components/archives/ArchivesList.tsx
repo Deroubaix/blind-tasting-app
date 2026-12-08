@@ -218,7 +218,7 @@ export default function ArchivesList({ title }: { title: string }) {
 															{score.score}
 															<span className="figure__of"> / {score.outOf}</span>
 														</span>
-													) : tasting.flight ? (
+													) : tasting.flight && !tasting.flight.hostGone ? (
 														<span className="archive-row__waiting">{t.awaitingHost}</span>
 													) : (
 														<span className="archive-row__reveal">{t.reveal} →</span>

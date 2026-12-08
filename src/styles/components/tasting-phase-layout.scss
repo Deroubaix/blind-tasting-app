@@ -73,7 +73,6 @@ $narrow: 720px;
 	}
 }
 
-
 .phase-description {
 	margin: 0;
 	max-width: 62ch;
@@ -85,7 +84,7 @@ $narrow: 720px;
 // ── Phone layout ─────────────────────────────────────────────────────────────
 @include responsive($breakpoint-mobile) {
 	.tasting-phase-wrap {
-		padding: 0 16px 96px;
+		padding: 0 16px calc(96px + env(safe-area-inset-bottom, 0px));
 	}
 
 	.tasting-phase-main {

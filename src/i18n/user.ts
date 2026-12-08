@@ -89,6 +89,12 @@ export const userText = dict(
 			saving: 'Saving…',
 			submit: 'Set new password',
 		},
+		resetEmail: {
+			subject: 'Reset your password',
+			body: 'Someone requested a password reset for your account. If that was you, click the button below. The link expires in 1 hour.',
+			button: 'Reset password',
+			ignore: 'If you didn’t request this, you can safely ignore this email — your password won’t change.',
+		},
 		account: {
 			deletionLead: (count: number | null) =>
 				count === 0
@@ -223,6 +229,12 @@ export const userText = dict(
 			confirmPassword: 'Confirmar a palavra-passe',
 			saving: 'A guardar…',
 			submit: 'Definir nova palavra-passe',
+		},
+		resetEmail: {
+			subject: 'Repor a palavra-passe',
+			body: 'Alguém pediu a reposição da palavra-passe da sua conta. Se fez este pedido, carregue no botão abaixo. A ligação expira dentro de 1 hora.',
+			button: 'Repor a palavra-passe',
+			ignore: 'Se não fez este pedido, pode ignorar este email — a sua palavra-passe não será alterada.',
 		},
 		account: {
 			deletionLead: (count) =>

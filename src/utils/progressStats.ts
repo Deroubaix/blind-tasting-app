@@ -63,7 +63,7 @@ export function toProgressTasting(tasting: Saved, lang: Lang = DEFAULT_LANG): Pr
 		wineType: wineTypeOf(tasting.wineType),
 		title: revealed ? revealTitle(tasting.reveal!, lang) : tasting.wineName || '',
 		revealed: !!result && result.outOf > 0,
-		awaiting: !revealed && !tasting.flight,
+		awaiting: !revealed && !(tasting.flight && !tasting.flight.hostGone),
 		score: result?.score ?? 0,
 		outOf: result?.outOf ?? 0,
 		grape: field('grapeVariety'),

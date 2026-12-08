@@ -8,6 +8,8 @@ import { type AuthenticatedUser } from '../IAuthService';
 import { ApiError, apiError, logServerError } from '../../utils/ApiUtils';
 import { hashPassword, verifyPassword } from '../../utils/PasswordUtils';
 import type RateLimitService from './RateLimitService';
+import { type Lang } from '../../i18n';
+import { userText } from '../../i18n/user';
 
 const TOKEN_EXPIRY_MS = 60 * 60 * 1000; // 1 hour
 
@@ -73,7 +75,7 @@ export default class AuthService {
 	}
 
 	/** Emails a reset link if the account exists. Says nothing either way, so it can't enumerate accounts. */
-	public async requestPasswordReset(email: string, ip: string) {
+	public async requestPasswordReset(email: string, ip: string, lang: Lang) {
 		// Before the user lookup, so the limit behaves the same for addresses with no account.
 		await this._rateLimits.consume(RATE_LIMITS.forgotIp, ip);
 		await this._rateLimits.consume(RATE_LIMITS.forgotEmail, email);
@@ -94,27 +96,28 @@ export default class AuthService {
 		const deliverTo = ServerConfig.getResendTestEmail() ?? email;
 
 		// Sent after the response, so an address with an account answers as fast as one without.
-		after(() => this.sendResetEmail(deliverTo, resetUrl));
+		after(() => this.sendResetEmail(deliverTo, resetUrl, lang));
 	}
 
-	private async sendResetEmail(deliverTo: string, resetUrl: string) {
+	private async sendResetEmail(deliverTo: string, resetUrl: string, lang: Lang) {
+		const t = userText[lang].resetEmail;
 		try {
 			const sendResult = await this._resend().emails.send({
 				from: "The Sommelier's Ledger <onboarding@resend.dev>",
 				to: deliverTo,
-				subject: 'Reset your password',
+				subject: t.subject,
 				html: `
         <div style="font-family: sans-serif; max-width: 520px; margin: 0 auto; background: #ffffff; padding: 40px 32px; border-radius: 8px;">
           <p style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8B4557; margin: 0 0 24px;">The Sommelier's Ledger</p>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: #1a1a1a; margin: 0 0 12px; letter-spacing: -0.02em;">Reset your password</h2>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: #1a1a1a; margin: 0 0 12px; letter-spacing: -0.02em;">${t.subject}</h2>
           <p style="color: #555; line-height: 1.6; margin: 0 0 32px;">
-            Someone requested a password reset for your account. If that was you, click the button below. The link expires in <strong>1 hour</strong>.
+            ${t.body}
           </p>
           <a href="${resetUrl}" style="display: inline-block; background: #8B4557; color: #ffffff; padding: 14px 28px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem;">
-            Reset password
+            ${t.button}
           </a>
           <p style="font-size: 0.78rem; color: #999; margin: 32px 0 0; line-height: 1.6;">
-            If you didn't request this, you can safely ignore this email — your password won't change.
+            ${t.ignore}
           </p>
           <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0 0;" />
           <p style="font-size: 0.7rem; color: #bbb; margin: 16px 0 0;">The Sommelier's Ledger · sent via resend</p>
@@ -152,5 +155,7 @@ export default class AuthService {
 			}),
 			this._prisma.session.deleteMany({ where: { userId: user.id } }),
 		]);
+		// The wrong guesses that led here shouldn't block signing in with the new password.
+		await this._rateLimits.reset(RATE_LIMITS.loginEmail, `${email}|${ip}`).catch(() => undefined);
 	}
 }

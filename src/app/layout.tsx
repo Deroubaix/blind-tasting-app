@@ -1,6 +1,6 @@
 import '../styles/main.scss';
 import React, { type ReactNode } from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Libre_Caslon_Text, Source_Sans_3 } from 'next/font/google';
 import { BRAND } from '../data/brand';
 import { AuthProvider } from '../components/auth/AuthProvider';
@@ -13,6 +13,8 @@ import { LOCALES } from '../i18n';
 import { getLang } from '../i18n/server';
 import { getTheme } from '../theme/server';
 import { ThemeProvider } from '../theme/ThemeProvider';
+import { currentUser } from '../services/server/currentUser';
+import { logServerError } from '../utils/ApiUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +50,9 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
+// `cover` is what makes the safe-area insets non-zero on iPhones, for the fixed footers.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
 export type RootLayoutProps = {
 	children: ReactNode;
 };
@@ -55,6 +60,13 @@ export type RootLayoutProps = {
 export default async function RootLayout({ children }: RootLayoutProps) {
 	const lang = await getLang();
 	const theme = await getTheme();
+	// Known before the page is sent, so signed-in pages needn't ask again. Undefined if the lookup
+	// failed: the browser then asks for itself, and public pages still render. Passed as JSON
+	// (dates as strings), the shape /api/user/me gives the browser.
+	const user = await currentUser().catch((error) => {
+		logServerError('layout (current user)', error);
+		return undefined;
+	});
 	return (
 		<html
 			lang={LOCALES[lang]}
@@ -63,12 +75,11 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 		>
 			<head>
 				<meta charSet="utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1" />
 			</head>
 			<body>
 				<LanguageProvider lang={lang}>
 					<ThemeProvider theme={theme}>
-						<AuthProvider>
+						<AuthProvider initialUser={user && JSON.parse(JSON.stringify(user))}>
 							<ToastProvider>
 								<ModalProvider>
 									<TastingProvider>{children}</TastingProvider>

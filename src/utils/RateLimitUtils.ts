@@ -17,7 +17,8 @@ export const RATE_LIMITS = {
 	loginAccount: { name: 'login-email', limit: 50, windowMs: 15 * MINUTE },
 	/** Every login attempt from one address, so one place cannot work through many accounts. */
 	loginIp: { name: 'login-ip', limit: 30, windowMs: 15 * MINUTE },
-	signupIp: { name: 'signup-ip', limit: 5, windowMs: 60 * MINUTE },
+	/** Roomy enough for a whole table signing up on one venue's wifi, which is one address. */
+	signupIp: { name: 'signup-ip', limit: 30, windowMs: 60 * MINUTE },
 	/** Reset mail to one address — stops an inbox being flooded. */
 	forgotEmail: { name: 'forgot-email', limit: 3, windowMs: 60 * MINUTE },
 	forgotIp: { name: 'forgot-ip', limit: 10, windowMs: 60 * MINUTE },

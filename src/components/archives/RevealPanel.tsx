@@ -38,8 +38,10 @@ export default function RevealPanel({
 }) {
 	const revealed = isRevealed(tasting.reveal);
 	const flight = tasting.flight;
+	// The host reveals a flight's wines; with the host's account gone, each taster reveals their own.
+	const hostReveals = !!flight && !flight.hostGone;
 	const grid = gridOf(tasting.grid);
-	const [editing, setEditing] = useState(openForm && !revealed && !flight);
+	const [editing, setEditing] = useState(openForm && !revealed && !hostReveals);
 	const [draft, setDraft] = useState<Reveal>(() => ({ ...(tasting.reveal ?? {}) }));
 	const [saving, setSaving] = useState(false);
 	const { showToast } = useToastProvider();
@@ -150,7 +152,7 @@ export default function RevealPanel({
 			grid,
 			lang,
 		);
-		return flight ? (
+		return flight && hostReveals ? (
 			<RevealScorecard
 				comparison={comparison}
 				flightHref={`/flights/${flight.code}/wines/${flight.wineNumber}`}
@@ -161,7 +163,7 @@ export default function RevealPanel({
 	}
 
 	// A flight wine is revealed once, by the host, for everyone who tasted it.
-	if (flight) {
+	if (flight && hostReveals) {
 		return (
 			<section className="reveal-card reveal-invite" aria-labelledby="reveal-invite-heading">
 				<div className="reveal-invite__text">

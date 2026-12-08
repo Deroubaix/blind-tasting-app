@@ -4,10 +4,9 @@ import Footer from '../../components/layout/Footer';
 import ProgressClient from '../../components/progress/ProgressClient';
 import { toProgressTasting } from '../../utils/progressStats';
 import ServerServices from '../../services/server/ServerServices';
-import SessionService from '../../services/server/SessionService';
+import { currentUser } from '../../services/server/currentUser';
 import ProgressService from '../../services/server/ProgressService';
 import TastingService from '../../services/server/TastingService';
-import UserService from '../../services/server/UserService';
 import { getLang, pageTitle } from '../../i18n/server';
 import { progressText } from '../../i18n/progress';
 import { type TastingData } from '../../types/TastingData';
@@ -18,13 +17,13 @@ export const generateMetadata = pageTitle({ en: progressText.en.title, pt: progr
 
 // The same shell as the Archive it sits beside.
 export default async function ProgressPage() {
-	const userId = await ServerServices.getClass(SessionService).currentUserId();
-	if (!userId) {
+	const user = await currentUser();
+	if (!user) {
 		redirect('/login?r=/progress');
 	}
 
-	const [user, tastings, palate, lang] = await Promise.all([
-		ServerServices.getClass(UserService).me(userId),
+	const userId = user.id;
+	const [tastings, palate, lang] = await Promise.all([
 		ServerServices.getClass(TastingService).list(userId),
 		ServerServices.getClass(ProgressService).palateSamples(userId),
 		getLang(),

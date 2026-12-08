@@ -9,7 +9,7 @@ import { forgotPasswordSchema } from '../../../../schemas/auth';
 export async function POST(request: Request) {
 	try {
 		const { email } = forgotPasswordSchema.parse(await readJson(request));
-		await ServerServices.getClass(AuthService).requestPasswordReset(email, clientIp(request));
+		await ServerServices.getClass(AuthService).requestPasswordReset(email, clientIp(request), await getLang());
 		return jsonResponse({ ok: true });
 	} catch (error) {
 		logServerError('POST /api/auth/forgot-password', error);

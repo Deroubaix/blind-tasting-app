@@ -19,13 +19,23 @@ export type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-	const [user, setUser] = useState<AuthenticatedUser | null>(null);
+export function AuthProvider({
+	initialUser,
+	children,
+}: {
+	/** From the server: the user, null when signed out, undefined when it couldn't tell. */
+	initialUser?: AuthenticatedUser | null;
+	children: React.ReactNode;
+}) {
+	const [user, setUser] = useState<AuthenticatedUser | null>(initialUser ?? null);
 	const [isLoading, setIsLoading] = useState(false);
-	const [isInitialLoading, setIsInitialLoading] = useState(true);
+	const [isInitialLoading, setIsInitialLoading] = useState(initialUser === undefined);
 	const authService = useMemo(() => new SessionAuthService(), []);
 
 	useEffect(() => {
+		if (initialUser !== undefined) {
+			return;
+		}
 		const fetchUser = async () => {
 			try {
 				const fetchedUser = await authService.fetchMe();
@@ -37,6 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			}
 		};
 		fetchUser();
+		// Only the first render's answer matters: later ones are this provider's own state.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [authService]);
 
 	const signIn = useCallback(
